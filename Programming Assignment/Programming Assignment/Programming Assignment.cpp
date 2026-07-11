@@ -1,579 +1,668 @@
-// Programming Assignment.cpp : This file contains the 'main' function. Program execution begins and ends there.
-//
-//Using the std namespace here so I didn't have to type out the prefix everytime.
+// Programming Assignment.cpp
+// Week 08 update: Gary's strength training and fitness program organized with a C++ class.
+
 #include <iostream>
-#include <cmath>
 #include <string>
 #include <iomanip>
 #include <fstream>
-#include <cassert>
+#include <limits>
 using namespace std;
 
+// Enum used to recommend a fitness level.
 enum SkillLevel
 {
     BEGINNER,
     INTERMEDIATE,
     ADVANCED
 };
-struct WorkoutSession
+
+// This class organizes the workout data and the operations performed on that data.
+class WorkoutTracker
 {
-	int workoutLength;
-	string bodyPart;
-	string beverage;
-	double weight;
+private:
+    // The struct is defined inside the class because it belongs to the workout tracker.
+    struct WorkoutSession
+    {
+        int workoutLength;
+        string bodyPart;
+        string beverage;
+        double weight;
+    };
+
+    // Private array of structs and a count of the sessions currently stored.
+    static const int MAX_SESSIONS = 7;
+    WorkoutSession sessions[MAX_SESSIONS];
+    int sessionCount;
+
+    // Helper member functions.
+    void colorRed() const;
+    void colorGreen() const;
+    void colorYellow() const;
+    void colorBlue() const;
+    void colorMagenta() const;
+    void colorCyan() const;
+    void colorWhite() const;
+
+    void nextPart(string& um) const;
+    void introduction() const;
+
+    int questionOne() const;
+    string questionTwo() const;
+    string questionThree() const;
+    double questionFour() const;
+
+    void fillWorkoutSession(WorkoutSession& session) const;
+    void printWorkoutSession(const WorkoutSession& session) const;
+    void weightCalculation(double weight) const;
+    int getValidatedMenuChoice(int minimum, int maximum) const;
+
+public:
+    // Constructor initializes the object to a safe starting state.
+    WorkoutTracker();
+
+    // Public member functions.
+    void displayBanner() const;
+    void addSession();
+    void showReport() const;
+    void saveReportToFile(const string& filename) const;
+    void displayMenu();
+    double computeAverageWorkoutLength() const;
+    void run();
 };
 
-void printWorkoutSession(WorkoutSession session);
-//Prototype functions
-//hellooooooooooo
-//test for new visual studio
-void displayBanner();
-void colorRed();
-void colorGreen();
-void colorYellow();
-void colorBlue();
-void colorMagenta();
-void colorCyan();
-void colorWhite();
-void nextPart(string& um);
-int questionOne();
-string questionTwo();
-string questionThree();
-int questionFour();
-int introduction();
-void weightCalculation(int weight);
-void saveReport(int workoutLength, string bodyPart, string beverage, double weight);
-int displayMenu();
+// Constructor
+WorkoutTracker::WorkoutTracker()
+{
+    sessionCount = 0;
+}
 
-//The main function here
+// Main is kept small because the class controls the program.
 int main()
 {
-    //File stream variable
-    ifstream inData;
+    WorkoutTracker tracker;
+    tracker.run();
 
-    //String variables later used to store the three responses
-    int workoutLength;
-    string bodyPart;
-    string beverage;
-    double weight;
-	WorkoutSession session;
-
-    //Weird variable I made up for a "press >key< to continue feature"
-    string um;
-
-    //Friendly intro banner
-    std::cout << setfill(' ');
-
-    displayBanner();
-
-    //Stars because why not
-    std::cout << "\n\n**********************************************************\n\n";
-
-    colorMagenta();
-
-    std::cout << "Hello! \n\nIn order to continue, you must type in any character (excluding space), and then press 'Enter' to continue...\n\n";
-    colorCyan();
-    cin >> um;
-
-    //To deal with input stream if it enters the fail state
-    cin.clear();
-    //The '100' is here because I figured it would be a big enough number since I doubted anyone
-    //would type a response that long for such simple questions
-    cin.ignore(100, '\n');
-
-    std::cout << "\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n";
-
-    //Asks player names
-    introduction();
-
-    //Just to add some extra polish :)
-    nextPart(um);
-
-    //Ask the first question
-    workoutLength = questionOne();
-
-    //Just to add some extra polish :)
-    nextPart(um);
-
-    //Ask the second question
-    bodyPart = questionTwo();
-
-    //Just to add some extra polish :)
-    nextPart(um);
-
-    //Ask the third question
-    beverage = questionThree();
-
-    //Just to add some extra polish :)
-    nextPart(um);
-
-    //Ask the fourth question
-    weight = questionFour();
-
-	session.workoutLength = workoutLength;
-	session.bodyPart = bodyPart;
-	session.beverage = beverage;
-	session.weight = weight;
-
-	printWorkoutSession(session);
-
-    //Just to add some extra polish :)
-    nextPart(um);
-
-    //Calculation for weight loss
-    weightCalculation(weight);
-
-    //Just to add some extra polish :)
-    nextPart(um);
-
-    //Save the data to another file
-    saveReport(workoutLength, bodyPart, beverage, weight);
-
-    colorGreen();
-
-    //Words of advice
-    colorMagenta();
-    std::cout << "\These are all great traits to have for working out!\n";
-    colorRed();
-   std:: cout << "\nAnd please keep in mind to not get discouraged from seeing other people's progress,";
-    std::cout << "\neverybody's bodies are different, while some may simply have more time or experience. But whatever";
-   std:: cout << "\nit is, you should never sell yourself short because somebody else is at where you want to be right now,";
-    std::cout << "\nbecause with enough time, patience, hard work, and dedication, that could be you too.";
-
-
-    //Show the menu
-    displayMenu();
-
-    //Goodbye
-    colorGreen();
-    std::cout << "Goodbye, I wish you luck on your journey!\n\n";
-
-    /* Not entirely sure what this does just yet to be honest, but I do know that we need it
-    * as of right now, and the book says it will explain its full use in a later chapter.
-    */
-    colorRed();
     return 0;
 }
 
-void displayBanner()
+// Runs Gary's original program flow.
+void WorkoutTracker::run()
 {
-    //The numbers in 'setw' were from me running the program again and again to make the hashtags align
-    //nicely so the message looked neat
-    //First row
-   std:: cout << setw(2) << "#" << setw(3) << "#"
+    string um;
+
+    cout << setfill(' ');
+    displayBanner();
+
+    cout << "\n\n**********************************************************\n\n";
+
+    colorMagenta();
+    cout << "Hello!\n\n"
+        << "In order to continue, type any character except a space, "
+        << "and then press Enter.\n\n";
+
+    colorCyan();
+    cin >> um;
+    cin.ignore(numeric_limits<streamsize>::max(), '\n');
+
+    introduction();
+    nextPart(um);
+
+    // Collect and store one workout session in the private array.
+    addSession();
+
+    nextPart(um);
+
+    // Display calculations based on the most recent session.
+    weightCalculation(sessions[sessionCount - 1].weight);
+
+    nextPart(um);
+
+    // Display and save the report.
+    showReport();
+    saveReportToFile("report.txt");
+
+    colorMagenta();
+    cout << "\nThese are all great traits to have for working out!\n";
+
+    colorRed();
+    cout << "\nPlease keep in mind not to get discouraged by other people's progress."
+        << "\nEverybody's body is different, and some people may have more time or experience."
+        << "\nNever sell yourself short because someone else is where you want to be right now."
+        << "\nWith enough time, patience, hard work, and dedication, that could be you too.\n";
+
+    displayMenu();
+
+    colorGreen();
+    cout << "\nGoodbye, I wish you luck on your journey!\n\n";
+
+    colorWhite();
+}
+
+// Friendly introduction banner.
+void WorkoutTracker::displayBanner() const
+{
+    colorGreen();
+
+    // Gary's original hashtag-style banner.
+    cout << setw(2) << "#" << setw(3) << "#"
         << setw(6) << "####"
         << setw(3) << "#"
         << setw(6) << "#"
         << setw(8) << "##"
         << setw(4) << "#" << setw(3) << "#" << endl;
-    //Second row
-   std::cout << setw(2) << "#" << setw(3) << "#"
+
+    cout << setw(2) << "#" << setw(3) << "#"
         << setw(3) << "#"
         << setw(6) << "#"
         << setw(6) << "#"
         << setw(6) << "#" << setw(3) << "#"
         << setw(3) << "#" << setw(3) << "#" << endl;
-    //Third row
-    std::cout << setw(5) << "####"
+
+    cout << setw(5) << "####"
         << setw(6) << "####"
         << setw(3) << "#"
         << setw(6) << "#"
         << setw(6) << "#" << setw(3) << "#"
         << setw(3) << "#" << setw(3) << "#" << endl;
-    //Fourth row
-    std::cout << setw(2) << "#" << setw(3) << "#"
+
+    cout << setw(2) << "#" << setw(3) << "#"
         << setw(3) << "#"
         << setw(6) << "#"
         << setw(6) << "#"
         << setw(6) << "#" << setw(3) << "#" << endl;
-    //Fifth row
-    std::cout << setw(2) << "#" << setw(3) << "#"
+
+    cout << setw(2) << "#" << setw(3) << "#"
         << setw(6) << "####"
         << setw(6) << "####"
         << setw(6) << "####"
         << setw(5) << "##"
         << setw(4) << "#" << setw(3) << "#" << endl;
+
+    cout << "\n        Strength Training & Fitness Tracker\n";
 }
 
-//the one and only reference parameter
-void nextPart(string& um)
+// Adds a session to the private array.
+void WorkoutTracker::addSession()
 {
-    //Weird variable I made up for a "press >key< to continue feature"
-    //string um;
+    if (sessionCount >= MAX_SESSIONS)
+    {
+        colorRed();
+        cout << "\nThe tracker is full. No more workout sessions can be added.\n";
+        return;
+    }
+
+    fillWorkoutSession(sessions[sessionCount]);
+    printWorkoutSession(sessions[sessionCount]);
+    sessionCount++;
+}
+
+// Fills one struct with validated user input.
+void WorkoutTracker::fillWorkoutSession(WorkoutSession& session) const
+{
+    string um;
+
+    session.workoutLength = questionOne();
+    nextPart(um);
+
+    session.bodyPart = questionTwo();
+    nextPart(um);
+
+    session.beverage = questionThree();
+    nextPart(um);
+
+    session.weight = questionFour();
+}
+
+// Prints one struct.
+void WorkoutTracker::printWorkoutSession(const WorkoutSession& session) const
+{
+    colorYellow();
+    cout << "\n\nWorkout Session Summary\n\n";
+
+    colorGreen();
+    cout << left << setw(22) << "Workout Hours:" << session.workoutLength << endl;
+    cout << left << setw(22) << "Body Part:" << session.bodyPart << endl;
+    cout << left << setw(22) << "Beverage:" << session.beverage << endl;
+    cout << left << setw(22) << "Current Weight:" << fixed
+        << setprecision(1) << session.weight << " pounds" << endl;
+}
+
+// Displays all stored sessions and computed values.
+void WorkoutTracker::showReport() const
+{
+    string workoutDays[5] =
+    {
+        "Monday",
+        "Tuesday",
+        "Wednesday",
+        "Thursday",
+        "Friday"
+    };
+
+    colorYellow();
+    cout << "\nAnyways, here is what I gathered from our discussion:\n";
+
+    colorGreen();
+    cout << "\nSuggested Workout Schedule:\n";
+
+    for (int i = 0; i < 5; i++)
+    {
+        cout << "- " << workoutDays[i] << endl;
+    }
+
+    if (sessionCount == 0)
+    {
+        colorRed();
+        cout << "\nThere are no workout sessions to display.\n";
+        return;
+    }
+
+    colorGreen();
+    cout << "\n"
+        << left << setw(10) << "Session"
+        << setw(16) << "Hours"
+        << setw(20) << "Focal Point"
+        << setw(20) << "Beverage"
+        << setw(12) << "Weight" << endl;
+
+    cout << string(78, '-') << endl;
+
+    for (int i = 0; i < sessionCount; i++)
+    {
+        cout << left << setw(10) << (i + 1)
+            << setw(16) << sessions[i].workoutLength
+            << setw(20) << sessions[i].bodyPart
+            << setw(20) << sessions[i].beverage
+            << fixed << setprecision(1)
+            << setw(12) << sessions[i].weight << endl;
+    }
+
+    cout << "\nAverage weekly workout length: "
+        << fixed << setprecision(1)
+        << computeAverageWorkoutLength() << " hours\n";
+}
+
+// Saves all stored workout data to a file.
+void WorkoutTracker::saveReportToFile(const string& filename) const
+{
+    ofstream outData;
+    outData.open(filename);
+
+    if (!outData)
+    {
+        colorRed();
+        cout << "\nError: The report file could not be opened.\n";
+        return;
+    }
+
+    string workoutDays[5] =
+    {
+        "Monday",
+        "Tuesday",
+        "Wednesday",
+        "Thursday",
+        "Friday"
+    };
+
+    outData << "STRENGTH TRAINING & FITNESS REPORT\n";
+    outData << "==================================\n\n";
+
+    outData << "Suggested Workout Schedule:\n";
+    for (int i = 0; i < 5; i++)
+    {
+        outData << "- " << workoutDays[i] << endl;
+    }
+
+    outData << "\n"
+        << left << setw(10) << "Session"
+        << setw(16) << "Hours"
+        << setw(20) << "Focal Point"
+        << setw(20) << "Beverage"
+        << setw(12) << "Weight" << endl;
+
+    outData << string(78, '-') << endl;
+
+    for (int i = 0; i < sessionCount; i++)
+    {
+        outData << left << setw(10) << (i + 1)
+            << setw(16) << sessions[i].workoutLength
+            << setw(20) << sessions[i].bodyPart
+            << setw(20) << sessions[i].beverage
+            << fixed << setprecision(1)
+            << setw(12) << sessions[i].weight << endl;
+    }
+
+    outData << "\nAverage weekly workout length: "
+        << fixed << setprecision(1)
+        << computeAverageWorkoutLength() << " hours\n";
+
+    outData.close();
+
+    colorCyan();
+    cout << "\nThe workout report was saved to " << filename << ".\n";
 
     colorWhite();
+    cout << "\n**********************************************************\n";
+}
 
-    //Stars because why not
-    std::cout << "\n\n**********************************************************\n\n";
+// Processes the array of structs and calculates an average.
+double WorkoutTracker::computeAverageWorkoutLength() const
+{
+    if (sessionCount == 0)
+    {
+        return 0.0;
+    }
+
+    int totalWorkoutLength = 0;
+
+    for (int i = 0; i < sessionCount; i++)
+    {
+        totalWorkoutLength += sessions[i].workoutLength;
+    }
+
+    return static_cast<double>(totalWorkoutLength) / sessionCount;
+}
+
+// Displays the original tips menu and validates the choice.
+void WorkoutTracker::displayMenu()
+{
+    colorYellow();
+    cout << "\nBefore you go, choose one of the three workout tips:\n";
+
+    colorBlue();
+    cout << "\n1. Guide on eating healthier.";
+    cout << "\n2. Establishing a schedule.";
+    cout << "\n3. Just a random tip.\n\n";
+
+    int option = getValidatedMenuChoice(1, 3);
 
     colorMagenta();
 
-   std:: cout << "Type in any character (excluding space), and then press 'Enter' to continue...\n\n";
+    switch (option)
+    {
+    case 1:
+        cout << "\nOption one selected."
+            << "\nDo not feel bad about eating three meals because working out can burn"
+            << "\na lot of energy. Try to choose balanced meals and limit unnecessary"
+            << "\nlate-night snacking when possible.\n";
+        break;
+
+    case 2:
+        cout << "\nOption two selected."
+            << "\nDo not train like a madman every day. Rest is just as important."
+            << "\nWhen you train, train. When you rest, rest.\n";
+        break;
+
+    case 3:
+        cout << "\nOption three selected."
+            << "\nGary recommends using simple forearm tools such as grip strengtheners"
+            << "\nor stress balls because they are easy to use on the go.\n";
+        break;
+    }
+
+    colorWhite();
+    cout << "\n**********************************************************\n";
+}
+
+// Validates an integer menu choice.
+int WorkoutTracker::getValidatedMenuChoice(int minimum, int maximum) const
+{
+    int option;
+
+    while (true)
+    {
+        colorWhite();
+        cout << "Type in a number from " << minimum << " to " << maximum << ": ";
+
+        colorCyan();
+        cin >> option;
+
+        if (cin.fail() || option < minimum || option > maximum)
+        {
+            cin.clear();
+            cin.ignore(numeric_limits<streamsize>::max(), '\n');
+
+            colorRed();
+            cout << "\nInvalid response. Please enter a number from "
+                << minimum << " to " << maximum << ".\n\n";
+        }
+        else
+        {
+            cin.ignore(numeric_limits<streamsize>::max(), '\n');
+            return option;
+        }
+    }
+}
+
+// The one and only reference parameter used for the continue feature.
+void WorkoutTracker::nextPart(string& um) const
+{
+    colorWhite();
+    cout << "\n\n**********************************************************\n\n";
+
+    colorMagenta();
+    cout << "Type any character except a space, and then press Enter to continue.\n\n";
+
     colorCyan();
     cin >> um;
+    cin.ignore(numeric_limits<streamsize>::max(), '\n');
 
-    //To deal with input stream if it enters the fail state
-    cin.clear();
-    //The '100' is here because I figured it would be a big enough number since I doubted anyone
-    //would type a response that long for such simple questions
-    cin.ignore(100, '\n');
-
-    std::cout << "\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n";
+    cout << "\n\n";
 }
 
-int introduction()
+// Asks for the user's name while keeping Gary's original introduction idea.
+void WorkoutTracker::introduction() const
 {
-    string singleName;
-    string firstName;
-    string lastName;
+    string fullName;
 
     colorGreen();
+    cout << "Welcome! Before we begin, please enter your first and last name:\n\n";
 
-    //Start of program, asks if player has a last name.
-    std::cout << "Welcome!! Before we begin, we need a name. Do you have a last name? (Yes or No)\n\n";
     colorCyan();
-    cin >> singleName;
+    getline(cin, fullName);
 
-    colorGreen();
-
-    //Accounting for variations of 'yes' (if player does have a last name)
-    if (singleName == "yes" || singleName == "Yes" || singleName == "YES" || singleName == "Y" || singleName == "y")
-    {
-       std:: cout << "\nOkay, please enter your first and last names here:\n\n";
-        colorCyan();
-        //To account for the space
-        cin >> firstName;
-        //The '1' here is obviously here to ignore the space between the first and last name
-        cin.ignore(1);
-        cin >> lastName;
-    }
-    //Accounting for variations of 'no' (if player does NOT have a last name)
-    else if (singleName == "no" || singleName == "No" || singleName == "NO" || singleName == "N" || singleName == "n")
-    {
-       std:: cout << "\nOkay, please enter your name here:\n\n";
-        colorCyan();
-        cin >> firstName;
-    }
-    //If player types anything either than yes or no (terminates program)
-    else
+    while (fullName.empty())
     {
         colorRed();
-        std::cout << "\nError: Invalid response. Terminating program.\n\n";
-        return 0;
+        cout << "\nThe name cannot be blank. Please enter your name:\n\n";
+
+        colorCyan();
+        getline(cin, fullName);
     }
 
     colorGreen();
-   std:: cout << "\n";
-
-    //My short & simple introduction
-    //Accounting for variations of 'yes' (if player does have a last name)
-    if (singleName == "yes" || singleName == "Yes" || singleName == "YES" || singleName == "Y" || singleName == "y")
-    {
-        //If player shares the same FIRST name as me
-        if (firstName == "Gary" || firstName == "gary")
-        {
-            //If player does NOT share the same FIRST and LAST name as me
-            if (lastName != "Gantt" && lastName != "gantt")
-            {
-            std:: cout << "Woah! Your first name is also " << firstName << "? That's so cool!\n\n";
-
-               std:: cout << "Anyways, moving on, my hobby is strength training & fitness development!\n";
-               std:: cout << "I would like to ask you four simple questions related to my hobby.";
-            }
-
-            //If player shares BOTH the same first name AND last name as me
-            else if (lastName == "Gantt" || lastName == "gantt")
-            {
-                std::cout << "Woah this is insane!\n";
-               std:: cout << "Your first AND last name is ALSO " << firstName << " " << lastName << "??\n";
-                std::cout << "What are the chances?!\n\n";
-                std::cout << "Wait... are you sure you aren't just a secret clone of me...?\n\n";
-
-                std::cout << "Anyways, moving on me, our hobby is strength training & fitness development!\n";
-                std::cout << "I would like to ask you (or myself?) four simple questions related to our hobby.\n\n";
-
-                std::cout << "(God that is so weird, I'm not doing that anymore...)";
-            }
-        }
-        //If player shares the same LAST name as me but NOT the first name
-        else if (lastName == "Gantt" || lastName == "gantt")
-        {
-            if (firstName != "Gary" && firstName != "gary")
-            {
-                std::cout << "Woah! Your last name is also " << lastName << "? That's so cool!\n\n";
-
-               std:: cout << "Anyways, moving on, my hobby is strength training & fitness development!\n";
-                std::cout << "I would like to ask you four simple questions related to my hobby.";
-            }
-        }
-        //If player does not share either the first or last name with me
-        else
-        {
-            std::cout << "Hello " << firstName << " " << lastName << ", my name is Gary and my hobby is strength training & fitness development!\n";
-            std::cout << "I would like to ask you four simple questions related to my hobby.";
-        }
-    }
-    //Accounting for variations of 'no' (if player does NOT have a last name)
-    else if (singleName == "no" || singleName == "No" || singleName == "NO" || singleName == "N" || singleName == "n")
-    {
-        //If player shares the same first name as me
-        if (firstName == "Gary" || firstName == "gary")
-        {
-           std:: cout << "Woah! Your name is also " << firstName << "? That's so cool!\n\n";
-
-            std::cout << "Anyways, moving on, my hobby is strength training & fitness development!\n";
-            std::cout << "I would like to ask you four simple questions related to my hobby.";
-        }
-        //If player does not share the same first name as me
-        else
-        {
-            std::cout << "Hello " << firstName << ", my name is Gary and my hobby is strength training & fitness development!\n";
-            std::cout << "I would like to ask you four simple questions related to my hobby.";
-        }
-    }
+    cout << "\nHello " << fullName
+        << ", my name is Gary and my hobby is strength training"
+        << " and fitness development!\n"
+        << "I would like to ask you four simple questions related to my hobby.\n";
 }
 
-//Change color to red
-void colorRed()
-{
-    std::cout << "\033[91m";
-}
-
-//Change color to green
-void colorGreen()
-{
-    std::cout << "\033[92m";
-}
-
-//Change color to yellow
-void colorYellow()
-{
-    std::cout << "\033[93m";
-}
-
-//Change color to blue
-void colorBlue()
-{
-    std::cout << "\033[94m";
-}
-
-//Change color to magenta
-void colorMagenta()
-{
-    std::cout << "\033[95m";
-}
-
-//Change color to cyan
-void colorCyan()
-{
-    std::cout << "\033[96m";
-}
-
-//Change color to white
-void colorWhite()
-{
-    std::cout << "\033[37m";
-}
-
-
-
-
-
-
-
-
-int questionOne()
+// Collects and validates an integer.
+int WorkoutTracker::questionOne() const
 {
     int answer;
-    //Display 1st Question
+
     colorYellow();
-    std::cout << "Question 1/4:\n\n";
+    cout << "\nQuestion 1/4:\n\n";
+
     colorBlue();
-    std::cout << "Around how many hours do you typically workout per week? (Numerical answer only please)\n\n";
+    cout << "Around how many hours do you typically work out per week?\n\n";
 
-    //Answer to question one
-    colorWhite();
-    std::cout << "Type in your response here and press the 'Enter' key to submit your response:\n\n";
-    colorCyan();
-    cin >> answer;
-
-    //To deal with input stream if it enters the fail state
-    cin.clear();
-    //The '100' is here because I figured it would be a big enough number since I doubted anyone
-    //would type a response that long for such simple questions
-    cin.ignore(100, '\n');
-
-    /* I'll be honest, I don't see a scenario YET where I would NEED a while loop,
-    * but I wanted to use it in order to demonstrate that I know how it works,
-    * even though it is not actually necessary to use here like at all lol
-    */
-
-    while (answer <= 0)
+    while (true)
     {
-        colorRed();
-       std:: cout << "\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n";
-       std:: cout << "\nWhat? A workout of " << answer << " hours?? Yeah right. \n\nYou're not fooling me bud. Come on, give me the REAL number!\n\n";
-
-        //Answer to question one (again)
         colorWhite();
-        std::cout << "Type in your response here and press the 'Enter' key to submit your response:\n\n";
+        cout << "Type a positive whole number and press Enter: ";
+
         colorCyan();
         cin >> answer;
 
-        //To deal with input stream if it enters the fail state
-        cin.clear();
-        //The '100' is here because I figured it would be a big enough number since I doubted anyone
-        //would type a response that long for such simple questions
-        cin.ignore(100, '\n');
+        if (cin.fail() || answer <= 0)
+        {
+            cin.clear();
+            cin.ignore(numeric_limits<streamsize>::max(), '\n');
+
+            colorRed();
+            cout << "\nThat is not a valid workout length. Please try again.\n\n";
+        }
+        else
+        {
+            cin.ignore(numeric_limits<streamsize>::max(), '\n');
+            break;
+        }
     }
 
-
     colorGreen();
 
-    //Possible responses to the answer
     if (answer < 3)
-        std::cout << "\nAh, a workout of " << answer << " hours is pretty nice, always great to start off small!";
+    {
+        cout << "\nA workout period of " << answer
+            << " hour(s) is a nice place to start!\n";
+    }
     else
-        std::cout << "\nA workout of " << answer << " hours is good! For me, my sessions are still rather short, only really being two hours maximum as\n"
-        << "of right now. But that is primarily because I'm still new to this, but I'm aiming to go higher!";
+    {
+        cout << "\nWorking out for " << answer
+            << " hours per week shows good dedication!\n";
+    }
 
     return answer;
 }
 
-
-
-
-
-
-
-string questionTwo()
-{
-    string answer;
-    //Display 2nd Question
-    colorYellow();
-   std:: cout << "Question 2/4:\n\n";
-    colorBlue();
-    std::cout << "What is the main part of your body you would like to see improvement in?\n\n";
-
-    //Answer to question two
-    colorWhite();
-    std::cout << "Type in your response here and press the 'Enter' key to submit your response:\n\n";
-    colorCyan();
-    cin >> answer;
-
-    //To deal with input stream if it enters the fail state
-    cin.clear();
-    //The '100' is here because I figured it would be a big enough number since I doubted anyone
-    //would type a response that long for such simple questions
-    cin.ignore(100, '\n');
-
-    colorGreen();
-    //Response to the answer
-    std::cout << "\nOh, the " << answer << " is a great place to start! Me personally, I decided to work on my arms. For almost the entirety of my life,\n"
-        << "my arms have been built like noodles, and so one day I just simply got tired of it, and wanted to make a change.\n"
-        << "But I eventually decided I should be workouting out more than simply just my arms.";    
-
-    return answer;
-}
-
-
-
-
-
-
-
-
-string questionThree()
+// Collects and validates a string that can contain spaces.
+string WorkoutTracker::questionTwo() const
 {
     string answer;
 
-    //Display 3rd Question
     colorYellow();
-    std::cout << "Question 3/4:\n\n";
+    cout << "\nQuestion 2/4:\n\n";
+
     colorBlue();
-   std:: cout << "What drinks do you like to consume while you workout?\n\n";
+    cout << "What part of your body would you most like to improve?\n\n";
 
-    //Answer to question three
     colorWhite();
-    std::cout << "Type in your response here and press the 'Enter' key to submit your response:\n\n";
+    cout << "Type your response and press Enter: ";
+
     colorCyan();
-    cin >> answer;
+    getline(cin, answer);
 
-    //To deal with input stream if it enters the fail state
-    cin.clear();
-    //The '100' is here because I figured it would be a big enough number since I doubted anyone
-    //would type a response that long for such simple questions
-    cin.ignore(100, '\n');
+    while (answer.empty())
+    {
+        colorRed();
+        cout << "\nThe response cannot be blank. Please enter a body part: ";
 
+        colorCyan();
+        getline(cin, answer);
+    }
 
     colorGreen();
-
-    //Response to the answer
-    std::cout << "\nAh, " << answer << " is a classic one. I've always just stuck to water, it's simple, it's usually always the"
-        << "\nleast costly option, you usually can bring it with you, it's healthy, and it always tastes good!";
+    cout << "\nThe " << answer
+        << " is a great place to focus your training!\n";
 
     return answer;
 }
 
+// Collects and validates another string that can contain spaces.
+string WorkoutTracker::questionThree() const
+{
+    string answer;
 
+    colorYellow();
+    cout << "\nQuestion 3/4:\n\n";
 
+    colorBlue();
+    cout << "What drink do you like to consume while working out?\n\n";
 
+    colorWhite();
+    cout << "Type your response and press Enter: ";
 
+    colorCyan();
+    getline(cin, answer);
 
+    while (answer.empty())
+    {
+        colorRed();
+        cout << "\nThe response cannot be blank. Please enter a beverage: ";
 
-int questionFour()
+        colorCyan();
+        getline(cin, answer);
+    }
+
+    colorGreen();
+    cout << "\n" << answer
+        << " is your selected workout beverage. Gary usually sticks to water!\n";
+
+    return answer;
+}
+
+// Collects and validates a double.
+double WorkoutTracker::questionFour() const
 {
     double answer;
 
-    //Display 4th Question
     colorYellow();
-    std::cout << "Question 4/4:\n\n";
+    cout << "\nQuestion 4/4:\n\n";
+
     colorBlue();
-    std::cout << "How much do you currently weigh? (Up to a single decimal is allowed)\n\n";
+    cout << "How much do you currently weigh in pounds?\n\n";
 
-    //Answer to question three
-    colorWhite();
-    std::cout << "Type in your response here and press the 'Enter' key to submit your response:\n\n";
-    colorCyan();
-    cin >> answer;
+    while (true)
+    {
+        colorWhite();
+        cout << "Enter a positive number and press Enter: ";
 
-    //To deal with input stream if it enters the fail state
-    cin.clear();
-    //The '100' is here because I figured it would be a big enough number since I doubted anyone
-    //would type a response that long for such simple questions
-    cin.ignore(100, '\n');
+        colorCyan();
+        cin >> answer;
 
-    //Possible responses to the answer
-    //These numbers were chosen as I felt like they were reasonable if the user in question was wishing
-    //to achieve the build of the average person who works out
+        if (cin.fail() || answer <= 0)
+        {
+            cin.clear();
+            cin.ignore(numeric_limits<streamsize>::max(), '\n');
+
+            colorRed();
+            cout << "\nThat is not a valid weight. Please try again.\n\n";
+        }
+        else
+        {
+            cin.ignore(numeric_limits<streamsize>::max(), '\n');
+            break;
+        }
+    }
+
     colorGreen();
-    if (answer <= 60)
-       std:: cout << "\nWhat? You have a weight of " << answer << " pounds?? How is that possible? Do you even exist?\n\nAnyways... moving on...";
-    else if (answer > 60 && answer <= 130)
-       std:: cout << "\nOnly a weight of " << answer << " pounds? You must be pretty slim, so don't worry about burning fat too much!";
-    else if (answer > 130 && answer <= 210)
-       std:: cout << "\nYou already have a weight of " << answer << " pounds? You're already in pretty great shape, kudos to you!";
-    else if (answer > 210 && answer <= 290)
-       std:: cout << "\nNice, " << answer << " pounds isn't a bad place to start off.\n"
-        << "I wish you luck on your journey to whatever weight it is that you desire!";
+
+    if (answer <= 130)
+    {
+        cout << "\nYou may want to focus on strength, nutrition, and healthy progress.\n";
+    }
+    else if (answer <= 210)
+    {
+        cout << "\nThat can be a good starting point for your fitness goals.\n";
+    }
+    else if (answer <= 290)
+    {
+        cout << "\nStay consistent and focus on gradual, healthy progress.\n";
+    }
     else
-       std:: cout << "\nOkay, there's some work to be done here, but that's okay!\n"
-        << "If you put your mind to it, there's no goal that cannot be reached!";
+    {
+        cout << "\nThere may be some work to do, but every goal begins with a starting point.\n";
+    }
 
     return answer;
 }
 
-
-void weightCalculation(int weight)
+// Performs calculations and uses the enum with a switch statement.
+void WorkoutTracker::weightCalculation(double weight) const
 {
-    int min = weight - 8;
-    int max = weight - 4;
-    //Honestly, I just looked up "how much weight does someone typically lose after working out for a month"
-    //and took the numbers 4 and 8 from there since I didnt know off the top of my head
+    const double MINIMUM_EXPECTED_LOSS = 8.0;
+    const double MAXIMUM_EXPECTED_LOSS = 4.0;
+
+    double minimumWeight = weight - MINIMUM_EXPECTED_LOSS;
+    double maximumWeight = weight - MAXIMUM_EXPECTED_LOSS;
 
     colorRed();
-    std::cout << "Analysis: If your current weight is " << weight << " lbs, then by the end of the month,\n"
-        << "you should hopefully weigh anywhere around " << min << "-" << max << " lbs!";
+    cout << fixed << setprecision(1);
+    cout << "\nAnalysis: If your current weight is " << weight
+        << " pounds, a sample monthly goal range would be "
+        << minimumWeight << " to " << maximumWeight << " pounds.\n";
 
     SkillLevel level;
 
@@ -593,168 +682,51 @@ void weightCalculation(int weight)
     switch (level)
     {
     case BEGINNER:
-        std::cout << "\nSkill Level: Beginner";
+        cout << "Recommended starting level: Beginner\n";
         break;
 
     case INTERMEDIATE:
-        std::cout << "\nSkill Level: Intermediate";
+        cout << "Recommended starting level: Intermediate\n";
         break;
 
     case ADVANCED:
-        std::cout << "\nSkill Level: Advanced";
+        cout << "Recommended starting level: Advanced\n";
         break;
     }
 }
 
-void saveReport(int workoutLength, string bodyPart, string beverage, double weight)
+// Console color member functions.
+void WorkoutTracker::colorRed() const
 {
-    string workoutDays[5] =
-    {
-        "Monday",
-        "Tuesday",
-        "Wednesday",
-        "Thursday",
-        "Friday"
-    };
-    ofstream outData;
-
-    colorYellow();
-
-    //New summary for answers
-   std:: cout << "Anyways, here is what I have gathered from our discussion:\n\n";
-
-    colorGreen();
-   std:: cout << "\nWorkout Schedule:\n";
-
-    for (int i = 0; i < 5; i++)
-    {
-       std:: cout << workoutDays[i] << endl;
-    }
-
-    //Fancy table
-    std::cout << "<< QUESTION >>                     << ANSWER >>";
-    std::cout << setfill(' ');
-    std::cout << left;
-
-    /* I'll be honest, I don't see a scenario YET where I would NEED a for loop,
-    * but I wanted to use it in order to demonstrate that I know how it works,
-    * even though it is not actually necessary to use here like at all lol
-    */
-    int question;
-
-    //For loop
-    //if question isnt 1, 2, or 3, then display the "current weight" question and answer
-    for (question = 1; question <= 4; question++)
-    {
-        //same 'setw' explanation as the one at the top
-        if (question == 1)
-            cout << setw(15) << setfill(' ') << "\n\n- Workout Period?" << setw(21) << right << setfill(' ') << workoutLength << " Hours";
-        else if (question == 2)
-            cout << setw(15) << setfill(' ') << "\n\n- Focal Point?" << setw(27) << right << setfill(' ') << "The " << bodyPart;
-        else if (question == 3)
-            cout << setw(15) << setfill(' ') << "\n\n- Beverage?" << setw(28) << right << setfill(' ') << beverage;
-        else
-            cout << setw(15) << setfill(' ') << "\n\n- Current Weight?" << setw(20) << setprecision(5) << right << setfill(' ') << weight << " Pounds";
-    }
-
-    //Getting ready to store data elsewhere, also linking the file stream variable with the output source
-    outData.open("report.txt");
-    outData << "\nWorkout Schedule:\n";
-
-    for (int i = 0; i < 5; i++)
-    {
-        outData << workoutDays[i] << endl;
-    }
-
-    //STORING DATA IN SEPARATE FILE
-    //same 'setw' explanation as the one at the top
-    outData << "<< QUESTION >>                     << ANSWER >>";
-    outData << setfill(' ');
-    outData << left;
-    outData << setw(15) << setfill(' ') << "\n\n- Workout Period?" << setw(28) << right << setfill(' ') << workoutLength << " Hours";
-    outData << setw(15) << setfill(' ') << "\n\n- Focal Point?" << setw(28) << right << setfill(' ') << "The " << bodyPart;
-    outData << setw(15) << setfill(' ') << "\n\n- Beverage?" << setw(28) << right << setfill(' ') << beverage;
-    outData << setw(15) << setfill(' ') << "\n\n- Current Weight?" << setw(28) << setprecision(5) << right << setfill(' ') << weight << " Pounds";
-
-    //Close file when done
-    outData.close();
-
-    colorWhite();
-    //Stars because why not
-    cout << "\n\n**********************************************************\n\n";
+    cout << "\033[91m";
 }
 
-int displayMenu()
+void WorkoutTracker::colorGreen() const
 {
-    int option;
-    //Menu
-    colorYellow();
-    cout << "\n\nBut before you go, please take a moment to choose one of the 3 not so brief tips from this menu:\n";
-
-    colorBlue();
-    cout << "\n1. Guide on eating healthier.";
-    cout << "\n2. Establishing a schedule.";
-    cout << "\n3. Just a random tip.\n\n";
-
-    /* I'll be honest, I don't see a scenario YET where I would NEED a do while loop,
-    * but I wanted to use it in order to demonstrate that I know how it works,
-    * even though it is not actually necessary to use here like at all lol
-    */
-    do
-    {
-        colorWhite();
-        cout << "Type in a number from 1 to 3.\n\n";
-        colorCyan();
-        cin >> option;
-    } while (option != 1 && option != 2 && option != 3);
-
-    cout << "\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n";;
-
-    colorMagenta();
-
-    switch (option)
-    {
-    case 1:
-        cout << "\n\nOption one selected."
-            << "\n\nOne, don't feel bad about eating three meals, working out a lot can burn a ton"
-            << "\nof energy that you might need. Next, try not to eat too much after 6 if you can"
-            << "\nhelp it, not only does it help eliminate unneeded eating, but it is also great for"
-            << "\nburning weight as it burns out pretty much all the glucose at of you, so it forces"
-            << "\nyour body to run on the actual reserves it has to burn fat off.";
-        break;
-    case 2:
-        cout << "\n\nOption two selected."
-            << "\n\nThis tip is admittedly short compared to tips one and three, but anyways, this"
-            << "\none is such an important, yet neglected and overlooked principal for working out."
-            << "\nWhen working out, don't just train and exercise like a madman, rest is just equally"
-            << "\nas important, if not, more. When you train, TRAIN. When you rest, REST.";
-        break;
-    case 3:
-        cout << "\n\nOption three selected."
-            << "\n\nOkay, so for awhile, I wanted to do more with my forearms, so a few weeks ago,"
-            << "\nI ordered this cool thing I saw on Instagram. It was a black bag that had a ton of"
-            << "\ncool devices to use like arm grip strengtheners, stress balls, etc. It's really"
-            << "\nconvenient because you can use it on the fly, and it's great for forearms!"
-            << "\n\nIt was made by a company called \'FITBEAST\', so I recommend checking that out!";
-        break;
-    default:
-        colorRed();
-        cout << "\n\nError: Invalid option. Terminating program.";
-        return 0;
-    }
-
-    colorWhite();
-    //Stars because why not
-    cout << "\n\n**********************************************************\n\n";
+    cout << "\033[92m";
 }
-void printWorkoutSession(WorkoutSession session)
-{
-    colorYellow();
-    cout << "\n\nWorkout Session Summary\n\n";
 
-    colorGreen();
-    cout << left << setw(20) << "Workout Hours:" << session.workoutLength << endl;
-    cout << left << setw(20) << "Body Part:" << session.bodyPart << endl;
-    cout << left << setw(20) << "Beverage:" << session.beverage << endl;
-    cout << left << setw(20) << "Weight:" << session.weight << endl;
+void WorkoutTracker::colorYellow() const
+{
+    cout << "\033[93m";
+}
+
+void WorkoutTracker::colorBlue() const
+{
+    cout << "\033[94m";
+}
+
+void WorkoutTracker::colorMagenta() const
+{
+    cout << "\033[95m";
+}
+
+void WorkoutTracker::colorCyan() const
+{
+    cout << "\033[96m";
+}
+
+void WorkoutTracker::colorWhite() const
+{
+    cout << "\033[37m";
 }
